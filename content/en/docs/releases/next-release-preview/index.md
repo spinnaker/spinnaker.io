@@ -35,30 +35,47 @@ server:
         secure: true
 ```
 
-### Gate bearer-token and IAP authentication now use Spring Security
+### Gate bearer-token authentication uses Spring Security: `external-auth-token-filter` properties renamed
 
-Gate's custom bearer-token filter (`ExternalAuthTokenFilter`) and IAP filter are replaced by Spring Security's
-OAuth2 resource server. Interactive logins, `/auth/user`, `/auth/redirect`, `/auth/logout` and Deck are unchanged.
+Gate's custom bearer-token filter (`ExternalAuthTokenFilter`) is replaced by Spring Security's OAuth2 resource server.
+The `security.oauth2.external-auth-token-filter.*` properties, which were never documented but can be found in the
+source, **are removed and no longer have any effect**. Rename them before upgrading, or bearer-token requests will use the defaults (user-info only, no JWT
+validation).
 
-* **JWT validation keys are renamed** from `security.oauth2.external-auth-token-filter.*` to Spring Boot's
-  standard keys. This only affects deployments that already configured JWT validation from the development branch.
+| Before | After |
+|---|---|
+| `security.oauth2.external-auth-token-filter.connect-timeout-ms` | `security.oauth2.resource-server.connect-timeout-ms` |
+| `security.oauth2.external-auth-token-filter.read-timeout-ms` | `security.oauth2.resource-server.read-timeout-ms` |
+| `security.oauth2.external-auth-token-filter.jwt.issuer-uri` | `spring.security.oauth2.resourceserver.jwt.issuer-uri` |
+| `security.oauth2.external-auth-token-filter.jwt.jwk-set-uri` | `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` |
+| `security.oauth2.external-auth-token-filter.jwt.audiences` | `spring.security.oauth2.resourceserver.jwt.audiences` |
+| `security.oauth2.external-auth-token-filter.jwt.required-scopes` | `security.oauth2.resource-server.required-scopes` |
+| `security.oauth2.external-auth-token-filter.jwt.user-info-fallback` | `security.oauth2.resource-server.user-info-fallback` |
 
-  | Before | After |
-  |---|---|
-  | `security.oauth2.external-auth-token-filter.jwt.issuer-uri` | `spring.security.oauth2.resourceserver.jwt.issuer-uri` |
-  | `security.oauth2.external-auth-token-filter.jwt.jwk-set-uri` | `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` |
-  | `security.oauth2.external-auth-token-filter.jwt.audiences` | `spring.security.oauth2.resourceserver.jwt.audiences` |
-  | `security.oauth2.external-auth-token-filter.jwt.required-scopes` | `security.oauth2.resource-server.required-scopes` |
-  | `security.oauth2.external-auth-token-filter.jwt.user-info-fallback` | `security.oauth2.resource-server.user-info-fallback` |
-  | `security.oauth2.external-auth-token-filter.connect-timeout-ms` / `read-timeout-ms` | `security.oauth2.resource-server.connect-timeout-ms` / `read-timeout-ms` |
+The `jwt.*` keys were added after 2026.4.0, so only deployments running from the development branch can have them. The
+two timeout keys have existed since the filter was introduced. See
+[Authenticating API clients with bearer tokens](/docs/setup/other_config/security/authentication/oauth/#authenticating-api-clients-with-bearer-tokens).
 
-* **An invalid or expired bearer token or IAP token now gets `401`.** Before, it was redirected to the login page
-  or treated as anonymous. Bearer responses carry a `WWW-Authenticate` header. Clients that relied on the redirect
-  need to handle the `401`. Deck's IAP session refresh already reacts to a `401`.
-* **`/.well-known/oauth-protected-resource`** (the MCP protected-resource metadata) now returns `resource` equal to
-  Gate's base URL when `mcp.server.external-url` is not set.
-* **IAP:** the `google.iap.*` keys are unchanged. The token is now checked with Spring Security's JWT decoder, which
-  verifies the `sub` and `exp` claims, and logs the `email` claim in to Fiat once per session.
+### Gate IAP authentication uses Spring Security
+
+`IapAuthenticationFilter` is replaced by Spring Security's JWT support. The `google.iap.*` properties are unchanged,
+but behavior changes:
+
+* **An invalid or expired IAP token now gets `401`.** Before, it was passed through or redirected to the login page.
+  Deck's IAP session refresh already reacts to a `401`.
+* Gate now requires the token to have `sub` and `exp` claims, which IAP tokens already carry. The `email` claim
+  is still the user.
+* Gate verifies `iat` and `exp` with `issuedAtTimeAllowedSkew` and `expirationTimeAllowedSkew`, both in milliseconds.
+
+See [Google IAP](/docs/setup/other_config/security/authentication/iap/).
+
+### Other Gate authentication changes
+
+* An invalid or expired bearer token now gets `401` with a `WWW-Authenticate` header, instead of a redirect to the
+  login page or an anonymous pass-through. Clients that relied on the redirect need to handle the `401`.
+* `/.well-known/oauth-protected-resource` (the [MCP](/docs/setup/other_config/features/mcp/) protected-resource
+  metadata) returns `resource` equal to Gate's base URL when `mcp.server.external-url` is not set.
+* Interactive logins, `/auth/user`, `/auth/redirect`, `/auth/logout` and Deck are unchanged.
 
 ## Removals and Deprecations
 
@@ -68,6 +85,8 @@ OAuth2 resource server. Interactive logins, `/auth/user`, `/auth/redirect`, `/au
   accepted `audiences`, scopes from `scp` or `scope`, and `user-info-fallback: false` for providers such as
   Microsoft Entra ID whose user-info endpoint can't validate Gate's tokens. See
   [Authenticating API clients with bearer tokens](/docs/setup/other_config/security/authentication/oauth/#authenticating-api-clients-with-bearer-tokens).
+* New documentation for [Google IAP](/docs/setup/other_config/security/authentication/iap/) and the
+  [MCP server](/docs/setup/other_config/features/mcp/).
 * Basic authentication uses a Spring `UserDetailsService` built from `spring.security.user.*`, with the password
   hashed at startup.
 
