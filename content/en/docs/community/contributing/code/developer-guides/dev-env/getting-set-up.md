@@ -10,7 +10,7 @@ description: >
 
 This page describes the steps a Developer should take to fetch Spinnaker's codebase and get set up to work on it.
 
-Follow the [contributing guidelines](/community/contributing/code/submitting/)
+Follow the [contributing guidelines](/docs/community/contributing/code/submitting/)
 if you plan to submit your work as a patch to the open source project.
 
 ## System Requirements
@@ -30,7 +30,7 @@ These are some tools but install additional as needed the tools for your needs
   to adjust settings for test containers which is out of the scope of this guide.
 * git: Installed usually via Xcode Command Line Tools - often by trying to run git from a terminal
 * curl: `brew install curl` - not required explicitly but useful for testing
-* JDK 17: A JDK is required since we're building from source.  This can be done using [sdkman](https://sdkman.io/) or any other installation tool.
+* JDK 25: A JDK is required since we're building from source.  This can be done using [sdkman](https://sdkman.io/) or any other installation tool.
 * node/npm: (version >=16)
 * yarn: `npm install -g yarn` or [guide](https://yarnpkg.com/lang/en/docs/install/)
 * mysql: `docker run -e MYSQL_ROOT_PASSWORD=changeit -it --rm mysql:8 --verbose` is a good basic example but will need the databases configured as documented in the [storage configuration](/docs/setup/install/storage/).  Adjust the docker command to persist if you want to keep your data between runs.  
@@ -91,5 +91,5 @@ services' responsibilities, their dependencies on each other, and their port map
 [issues marked "beginner-friendly"](https://github.com/spinnaker/spinnaker/issues?utf8=%E2%9C%93&q=is%3Aissue+is%3Aopen+label%3A%22beginner+friendly%22)
 to start learning and contributing to Spinnaker right away.
 * [Sign up for Spinnaker's Slack community](https://join.slack.com/t/spinnakerteam/shared_invite/zt-3f4dqg66a-hX~tWeWPL3Sfnj3F8Ie2xg) and join the [#dev](https://spinnakerteam.slack.com/messages/C0DPVDMQE/) channel to ask questions and get feedback while developing Spinnaker.
-* Read through the [New Stage guide](../extending/new-stage) to add new stages and steps
-* Read about extending spinnaker [with CRD handling](../extending/crd-extensions)
+* Read through the [New Stage guide](/docs/community/contributing/code/developer-guides/extending/new-stage/) to add new stages and steps
+* Read about extending spinnaker [with CRD handling](/docs/community/contributing/code/developer-guides/extending/crd-extensions/)
