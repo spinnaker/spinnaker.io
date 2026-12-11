@@ -13,6 +13,33 @@ changelog.
 
 ## Breaking Changes
 
+### Pipeline template writes require Fiat administrator access
+
+By default, creating, updating, or deleting v1 and v2 pipeline templates now
+requires an authenticated Fiat administrator in both Gate and Front50. When Fiat
+is disabled, these writes are denied. Template reads and plan endpoints are
+unchanged.
+
+Deployments that need the previous write access can set
+`pipeline-templates.write.require-admin: false` in both Gate and Front50:
+
+```yaml
+pipeline-templates:
+  write:
+    require-admin: false
+```
+
+This disables only the administrator check; other authentication rules and
+template safeguards still apply. Where anonymous access is allowed, this may
+allow anonymous callers to change shared templates.
+
+Updates to v1 templates are rejected when a pipeline or child template depends
+on them. V2 writes are rejected when they would change a version or `latest`
+alias referenced by a pipeline. Orca no longer plans and updates dependent
+pipelines when updating a v1 template.
+
+See [spinnaker/spinnaker#8606](https://github.com/spinnaker/spinnaker/pull/8606).
+
 ### Gate session cookie properties now take effect
 
 Gate now uses Spring Boot's session autoconfiguration to manage the `SESSION` cookie, and the
