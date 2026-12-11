@@ -34,7 +34,7 @@ will not be accepted.
 
 If you are writing new code for an existing module that uses Groovy, please write in Java.
 
-Spinnaker uses Java 17, and where appropriate, we encourage use of newer features such as
+Spinnaker uses Java 25, and where appropriate, we encourage use of newer features such as
 lambdas, the streams API, the `java.time` package, and default interface methods.
 
 ### Groovy

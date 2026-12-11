@@ -6,23 +6,23 @@ weight: 10
 ---
 
 In this step, you choose where to install Spinnaker. The recommended path is an installation into a
-Kubernetes cluster
+Kubernetes cluster.
 
 * [Kubernetes installation](#kubernetes-installation)
 
-  Each of Spinnaker's [microservices](/docs/reference/architecture) services
-  are deployed separately. __This is highly recommended for use in production.__
+  Each of Spinnaker's [microservices](/docs/reference/architecture/)
+  is deployed separately. __This is highly recommended for use in production.__
 
 * [Local installations](#local-debian) of Debian packages
 
-  You can also install on a single local machine, or for Spinnaker development, making sure you have the 4 cores and 16GB in each case.
+  You can also install on a single local machine, or for Spinnaker development, making sure you have at least 4 cores and 16GB of RAM in each case.
 
   Spinnaker is deployed on a single machine. This is ok for smaller
   Spinnaker deployments, but Spinnaker will be unavailable when it's being
   updated. Note it's often better to use a microk8s/k3s installation to deploy
   rather than try to deploy a local debian.
 
-* Please see [Local git installations](/docs/community/contributing/code/developer-guides/getting-set-up/) from GitHub
+* [Local git installations](/docs/community/contributing/code/developer-guides/dev-env/getting-set-up/) from GitHub
 
   This is for developers contributing to the Spinnaker project.
 
@@ -55,19 +55,19 @@ To install spinnaker:
 3. clone the base example github repo
 
     ```bash
-    git clone https://github.com/spinnaker/spinnaker.git "$WORKING_DIR"
+    git clone https://github.com/spinnaker/spinnaker.git "$WORKING_DIR/spinnaker"
     ```
 
 4. Optional: configure [Kubernetes probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/)
-      for your Spinnaker services in their deployment manifests files. located inside `base/*/deployment.yaml`/
+      for your Spinnaker services in their deployment manifest files, located in `base/*/deployment.yaml`.
 
     ```bash
-    ls -lha $WORKING_DIR/spinnaker/spinnaker-kustomize/base/*/
+    ls -lha "$WORKING_DIR"/spinnaker/spinnaker-kustomize/base/*/
     ```
 
 5. switch to the `kustomize` directory in the `spinnaker` base repo
 
-   ```bash
+    ```bash
     pushd "$WORKING_DIR/spinnaker/spinnaker-kustomize"
     ```
 
@@ -105,10 +105,10 @@ We recommend at least 4 cores and 16GB of RAM.
 ### Overview
 
 The __Local Debian__ installation means Spinnaker will be installed and run on a
-single machine. We recommend at least 4 cores and 16GB of RAM.
+single machine.
 Note this is a non-recommended installation but is simple to install. Spinnaker configuration files default to
 /opt/spinnaker/config. You can copy the files from the `spinnaker-kustomize` example repo for each service. Services
-load properties from in the following priority order
+load properties in the following priority order:
 
 * `spinnaker.yml`
 * `spinnaker-local.yml`
@@ -122,7 +122,7 @@ to <https://github.com/spinnaker/spinnaker/blob/main/front50/front50-web/config/
 path where each service has a `<service>/<service>-web/config/<service>.yml` file defining defaults.
 
 > __Note__: Local Debian installation requires a recent ubuntu/debian and installation of components like kubectl
-> or the aws cli depending upon deployment targets. They also need a Java 17 JRE installed.
+> or the aws cli depending upon deployment targets. They also need a Java 25 JRE installed.
 
 ### Intended use case
 
@@ -136,7 +136,7 @@ Ensure that the following are installed on your system:
 * git: `sudo apt-get install git`
 * curl: `sudo apt-get install curl`
 * redis-server: `sudo apt-get install redis-server`
-* JDK 17 - JDK (we're building from source, so a JRE is not sufficient)
+* Java 25 JRE
 * npm/node (version >=16)
 * yarn: `npm install -g yarn` or [guide](https://yarnpkg.com/lang/en/docs/install/)
 
