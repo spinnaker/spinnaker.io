@@ -126,6 +126,55 @@ security:
         foo: bar
 ```
 
+## Authenticating API clients with bearer tokens
+
+Gate is also an OAuth 2.0 resource server: a client can send `Authorization: Bearer <token>` instead of
+logging in through the browser. This is how MCP clients and scripts authenticate when an identity provider issues
+their tokens. Gate accepts two kinds of token:
+
+* **JWTs issued for Gate.** Gate validates the signature, issuer, audience and expiry itself, using Spring Boot's
+  standard resource server properties.
+* **Other tokens** (for example opaque tokens or GitHub personal access tokens), which Gate sends to the provider's
+  `user-info-uri` for validation. Turn this off with `user-info-fallback: false` to accept only JWTs.
+
+```yaml
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.microsoftonline.com/<tenant>/v2.0
+          # Optional. Set it to skip discovery from the issuer.
+          jwk-set-uri: https://login.microsoftonline.com/<tenant>/discovery/v2.0/keys
+          # A token's `aud` must contain one of these. Required with a JWT issuer.
+          audiences:
+            - <gate-client-id>
+security:
+  oauth2:
+    resource-server:
+      # Scopes a JWT must have, read from its `scp` or `scope` claim.
+      required-scopes:
+        - access
+      # Set to false to accept only JWTs issued for Gate.
+      user-info-fallback: false
+      connect-timeout-ms: 5000
+      read-timeout-ms: 5000
+```
+
+The username, email and roles come from the JWT claims through the same `userInfoMapping` and
+`userInfoRequirements` as an interactive login, so map `username` to the claim your provider uses, such as
+`preferred_username` for Microsoft Entra ID.
+
+Things to know:
+
+* A request whose session is already authenticated is not authenticated again, so repeated calls with the same
+  session cookie do not repeat the user-info call or the Fiat login. The session outlives the token's expiry, as
+  it does for an interactive login.
+* A missing, invalid or expired token on an API request gets `401` with a `WWW-Authenticate` header, not a redirect
+  to the login page.
+* API tokens (`spk_...`, sent as `X-Spinnaker-Token` or as a bearer token) are separate and keep working with every login mechanism. They are not
+  validated against the identity provider and do not log in to Fiat.
+
 ## Next steps
 
 Now that you've authenticated the user, proceed to setting up their [authorization](/docs/setup/other_config/security/authorization/).
