@@ -61,8 +61,10 @@ two timeout keys have existed since the filter was introduced. See
 `IapAuthenticationFilter` is replaced by Spring Security's JWT support. The `google.iap.*` properties are unchanged,
 but behavior changes:
 
-* **An invalid or expired IAP token now gets `401`.** Before, it was passed through or redirected to the login page.
-  Deck's IAP session refresh already reacts to a `401`.
+* **An invalid or expired IAP token now gets `401`.** Before, it was treated as an anonymous request (`403` on API
+  calls, an empty `200` on `/auth/user`); it was never redirected. Deck's IAP session refresh reacts to a `401` by
+  refreshing the session and retrying once, but only when `feature.iapRefresherEnabled` is set in Deck's settings
+  (off by default). Enable it for IAP deployments.
 * Gate now requires the token to have `sub` and `exp` claims, which IAP tokens already carry. The `email` claim
   is still the user.
 * Gate verifies `iat` and `exp` with `issuedAtTimeAllowedSkew` and `expirationTimeAllowedSkew`, both in milliseconds.

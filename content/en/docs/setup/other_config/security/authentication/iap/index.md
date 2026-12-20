@@ -45,8 +45,10 @@ Halyard users can use [`hal config security authn iap`](/docs/reference/halyard/
 * On a new session Gate logs the user in to Fiat to load their roles, once. Later requests that carry the same
   user on the same session do not repeat the login. A different user on the same cookie is logged in again.
 * Service accounts are not logged in to Fiat.
-* A missing, invalid or expired token gets `401`, not a redirect to a login page. Deck can refresh the IAP session
-  and retry when `feature.iapRefresherEnabled` is set in its settings.
+* An invalid or expired token gets `401`. Before 2027.0.0 Gate treated it as an anonymous request, which answered
+  `403` on API calls and an empty `200` on `/auth/user`. A request with no token is still anonymous. Deck refreshes the
+  IAP session and retries once on a `401` when `feature.iapRefresherEnabled` is set in its settings. It is off by
+  default, so enable it when Gate runs behind IAP.
 
 {{% alert title="Upgrading to 2027.0.0" color="warning" %}}
 The `google.iap.*` properties are unchanged. A token that is invalid or expired now gets `401`, and Gate now also
